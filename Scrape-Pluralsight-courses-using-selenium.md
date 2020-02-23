@@ -1,4 +1,4 @@
-There is many appoaches to how scraping can be achived. However, in this section i give an example of a 100% automatic way of scraping every single course that exists on pluralsight.
+There is many appoaches to how scraping can be achived. However, in this section I give an example of a 100% automatic way of scraping every single course that exists on pluralsight.
 
 ### Installation
 ```bash
