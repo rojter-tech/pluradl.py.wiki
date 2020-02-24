@@ -4,7 +4,7 @@ There is many appoaches to how scraping can be achived. However, in this section
 ```bash
 pip install selenium
 ```
-Then you will need the [appropriate driver](https://selenium-python.readthedocs.io/installation.html#drivers) and make it availaible in system/user PATH.
+Then you will need the [appropriate driver](https://selenium-python.readthedocs.io/installation.html#drivers) and make it availaible in system/user PATH. I've used the [firefox webdriver](https://github.com/mozilla/geckodriver/releases).
 
 Here is the code:
 ```python
