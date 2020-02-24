@@ -56,7 +56,6 @@ def outer_search_snippet(snippet, class_name):
         if re.search(r'class=' + r'"' + class_name + r'"', line):
             read_state = True
             search_result = []
-            
         if read_state:
             search_result.append(line.strip())
             n_open = len(re.findall(r'<div', line))
