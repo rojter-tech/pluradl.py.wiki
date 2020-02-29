@@ -10,7 +10,7 @@ Then you will need the [appropriate driver](https://selenium-python.readthedocs.
 Here is the code:
 ```python
 from __future__ import unicode_literals
-import os, json, re
+import os, json, re, sys
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.support import expected_conditions as EC
@@ -18,6 +18,12 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import TimeoutException
 from bs4 import BeautifulSoup
+if os.name == 'nt':
+    clear = lambda: os.system('cls')
+elif os.name == 'posix':
+    clear = lambda: os.system('clear')
+else:
+    clear = lambda: None
 
 SEARCH_URL = r'https://www.pluralsight.com/search?categories=course&sort=title'
 JSON_OUTPUT_FILE = os.path.join("data", "courses.json")
@@ -37,7 +43,7 @@ def set_driver():
     return driver
 
 
-def wait_for_access(driver, XPATH, timer=20):
+def wait_for_access(driver, XPATH, timer=10):
     element = WebDriverWait(driver, timer).until(
     EC.element_to_be_clickable((By.XPATH, XPATH)))
     return element
@@ -51,12 +57,16 @@ def get_source(n_pages=500):
         try:
             wait_for_access(driver, RESULT_BUTTON)
             if i > 0:
-                print("Loading more results ...")
+                clear()
+                print("Loading more results " + i*'.')
             driver.execute_script(LOAD_MORE_RESULTS)
             print("Loaded 25 courses from resultpage","{:03d}".format(i+1), "of ~385.", end=' ')
         except TimeoutException:
-            print('No more results could be found ...')
+            print('No more results could be found. Preparing data ...')
             break
+    print("Finalizing reading from source.")
+    for i in range(1000):
+        driver.execute_script(LOAD_MORE_RESULTS)
     print('')
     output_html = driver.page_source
     driver.close()
@@ -139,15 +149,24 @@ def store_dict_as_json(dictionary, filepath):
 
 
 def main():
+    print(JSON_OUTPUT_FILE)
+    if os.path.exists(JSON_OUTPUT_FILE):
+        with open(JSON_OUTPUT_FILE) as json_file:
+            courses = json.load(json_file)
+    else:
+        courses = {}
     print("Loading web driver ...")
     source_data = get_source()
-    print("Processing course metadata ", end='')
     soup = BeautifulSoup(source_data, 'html.parser')
     course_results = soup.find_all("div", class_="search-result__info")
-    courses = {}; i=0
+    i=0
+    out=sys.stdout
+    print("Processing course metadata ...", flush=True, end='')
     for this_course in course_results:
         if i%200 == 0:
-            print('.', end='')
+            msg = '.'
+            out.write(msg)
+        i+=1
         course_elements = get_course_elements(this_course)
         course_texts = get_course_elements_texts(course_elements)
         courses[course_texts[0]] = get_course_dictionary(course_texts)
