@@ -26,7 +26,7 @@ else:
     clear = lambda: None
 
 SEARCH_URL = r'https://www.pluralsight.com/search?categories=course&sort=title'
-JSON_OUTPUT_FILE = os.path.join("data", "courses.json")
+JSON_OUTPUT_FILE = os.path.join('..', "data", "courses.json")
 LOAD_MORE_RESULTS = r'jQuery(".button--secondary").click()'
 RESULT_BUTTON=r'//*[@id="search-results-section-load-more"]'
 
@@ -85,7 +85,7 @@ def get_course_elements(course):
 
 def get_length(length_element):
     length_text = length_element.get_text()
-    hours=None; minutes=None;
+    hours=None; minutes=None
     if length_text:
         hours_search = re.search(r'[0-9]+(?=h)', length_text)
         minutes_search = re.search(r'[0-9]+(?=m)', length_text)
@@ -145,7 +145,9 @@ def store_dict_as_json(dictionary, filepath):
     if not os.path.exists(path):
         os.mkdir(path)
     with open(filepath, 'wt') as f:
-        json.dump(dictionary, f, sort_keys=True, indent=4)
+        json_string = json.dumps(dictionary, sort_keys=True, indent=4, ensure_ascii=False).encode('utf8')
+        decoded_json = json_string.decode()
+        f.write(decoded_json)
 
 
 def main():
